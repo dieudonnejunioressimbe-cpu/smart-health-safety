@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel - Smart Health & Safety</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Health & Safety - Admin</h1>
+</header>
+
+<div id="loginSection" class="container">
+    <h2>Admin Login</h2>
+    <input type="password" id="adminPassword" placeholder="Enter Password">
+    <button onclick="checkPassword()">Login</button>
+    <p id="loginMessage" style="color:red;"></p>
+</div>
+
+<div id="adminPanel" class="container" style="display:none;">
+
+    <h2>Publish New Health Article</h2>
+
+    <input type="text" id="title" placeholder="Article Title">
+    <br><br>
+
+    <textarea id="content" rows="6" placeholder="Article Content"></textarea>
+    <br><br>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <br><br>
+
+    <button onclick="addPost()">Publish</button>
+    <button onclick="logout()" style="background-color:red;">Logout</button>
+
+</div>
+
+<script>
+
+function checkPassword() {
+
+    var password = document.getElementById("adminPassword").value;
+
+    if(password === "health123") {
+
+        sessionStorage.setItem("isAdmin", "true");
+
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+
+    } else {
+        document.getElementById("loginMessage").innerHTML = "Incorrect Password";
+    }
+}
+
+function addPost() {
+
+    var title = document.getElementById("title").value;
+    var content = document.getElementById("content").value;
+    var imageFile = document.getElementById("imageInput").files[0];
+
+    if(title === "" || content === ""){
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    var reader = new FileReader();
+
+    reader.onload = function(event){
+
+        var imageData = event.target.result;
+
+        var posts = JSON.parse(localStorage.getItem("healthPosts")) || [];
+
+        posts.push({
+            title: title,
+            content: content,
+            image: imageData || "",
+            date: new Date().toLocaleString()
+        });
+
+        localStorage.setItem("healthPosts", JSON.stringify(posts));
+
+        alert("Article Published Successfully!");
+
+        document.getElementById("title").value = "";
+        document.getElementById("content").value = "";
+        document.getElementById("imageInput").value = "";
+    };
+
+    if(imageFile){
+        reader.readAsDataURL(imageFile);
+    } else {
+        reader.onload({ target: { result: "" } });
+    }
+}
+
+function logout() {
+    sessionStorage.removeItem("isAdmin");
+    alert("Logged out successfully.");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>

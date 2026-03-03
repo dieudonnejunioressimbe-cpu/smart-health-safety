@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Health & Safety System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Health & Safety</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="admin.html">Admin</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h2>Innovative Health & Safety Solutions</h2>
+    <p>Empowering communities with smart health awareness and safety systems.</p>
+</section>
+
+<div class="container">
+
+    <h2>Latest Health Articles</h2>
+
+    <p id="postCount"></p>
+
+    <input type="text" id="searchInput" placeholder="Search articles..." onkeyup="searchPosts()">
+
+    <div id="posts"></div>
+
+</div>
+
+<footer>
+    <p>© 2026 Smart Health & Safety System | Built with Innovation</p>
+</footer>
+
+<script>
+
+function displayPosts() {
+
+    var posts = JSON.parse(localStorage.getItem("healthPosts")) || [];
+    var postsDiv = document.getElementById("posts");
+
+    postsDiv.innerHTML = "";
+    document.getElementById("postCount").innerHTML = 
+        "Total Articles: " + posts.length;
+
+    posts.forEach(function(post, index){
+
+        postsDiv.innerHTML += `
+            <div class="card">
+                <h3>${post.title}</h3>
+                <p>${post.content}</p>
+                ${post.image ? `<img src="${post.image}" width="100%">` : ""}
+                <small>${post.date}</small>
+                ${sessionStorage.getItem("isAdmin") === "true" ? 
+                `<button onclick="deletePost(${index})" class="deleteBtn">Delete</button>` 
+                : ""}
+            </div>
+        `;
+    });
+}
+
+function deletePost(index){
+
+    if(confirm("Are you sure you want to delete this article?")){
+
+        var posts = JSON.parse(localStorage.getItem("healthPosts")) || [];
+        posts.splice(index, 1);
+        localStorage.setItem("healthPosts", JSON.stringify(posts));
+        displayPosts();
+    }
+}
+
+function searchPosts(){
+
+    var input = document.getElementById("searchInput").value.toLowerCase();
+    var cards = document.querySelectorAll(".card");
+
+    cards.forEach(function(card){
+        var text = card.innerText.toLowerCase();
+        card.style.display = text.includes(input) ? "block" : "none";
+    });
+}
+
+displayPosts();
+
+</script>
+
+</body>
+</html>
